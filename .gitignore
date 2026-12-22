@@ -1,0 +1,7 @@
+zr-theme
+zr-theme.exe
+zr-theme-hook
+*.tmp
+*.tmp.*
+robot-state.json
+.DS_Store
