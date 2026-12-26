@@ -12,6 +12,7 @@
   <img src="https://img.shields.io/badge/version-1.0.13-6D28D9" alt="v1.0.13">
   <img src="https://img.shields.io/badge/Desktop%20%2B%20Android-compatible-0E7490" alt="Desktop and Android">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-FBBF24" alt="Apache 2.0 License"></a>
+  <a href="https://x.com/zamallrock"><img src="https://img.shields.io/badge/X-%40zamallrock-000000?logo=x&logoColor=white" alt="X @zamallrock"></a>
 </p>
 
 ---
