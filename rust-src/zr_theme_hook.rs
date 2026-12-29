@@ -192,7 +192,7 @@ fn main() {
         }
     };
     if event == "--version" || event == "-v" {
-        println!("zr-theme-hook 1.0.13");
+        println!("zr-theme-hook 1.0.14");
         return;
     }
 

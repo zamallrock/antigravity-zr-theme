@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+
+      - name: Run Rust unit tests
+        shell: bash
+        run: |
+          rustc --test -D warnings rust-src/zr_theme_cli.rs -o test_cli
+          ./test_cli
+          rustc --test -D warnings rust-src/zr_theme_hook.rs -o test_hook
+          ./test_hook
+          rm -f test_cli test_cli.exe test_hook test_hook.exe
+
+      - name: Build CLI and verify themes
+        shell: bash
+        run: |
+          rustc -O -D warnings rust-src/zr_theme_cli.rs -o zr-theme
+          ./zr-theme --version
+          ./zr-theme list
+          ./zr-theme verify
+          rm -f zr-theme zr-theme.exe
+
+      - name: Validate JSON manifests and evergreen docs
+        shell: bash
+        run: |
+          PY="$(command -v python3 || command -v python)"
+          "$PY" - <<'PY'
+          import glob, json, re
+
+          json_files = ["plugin.json", "rust-src/hooks.android.json"] + sorted(glob.glob("themes/*.json"))
+          for path in json_files:
+              with open(path, "r", encoding="utf-8") as f:
+                  json.load(f)
+              print(f"JSON OK: {path}")
+
+          for doc in ("README.md", "README.id.md"):
+              with open(doc, "r", encoding="utf-8") as f:
+                  text = f.read()
+              if re.search(r"\b1\.0\.\d+(?:-zr)?\b", text):
+                  raise SystemExit(f"FAIL: hardcoded version found in {doc}")
+              if "\u2014" in text:
+                  raise SystemExit(f"FAIL: em dash found in {doc}")
+              print(f"DOC OK: {doc}")
+          PY

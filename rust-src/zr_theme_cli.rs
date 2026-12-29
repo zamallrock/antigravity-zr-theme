@@ -472,9 +472,9 @@ fn main() {
         "install" => cmd_install(&source_root(), &target),
         "status" => cmd_status(&target),
         "uninstall" => cmd_uninstall(&target),
-        "--version" | "-v" => println!("zr-theme 1.0.13"),
+        "--version" | "-v" => println!("zr-theme 1.0.14"),
         _ => {
-            println!("zr-theme 1.0.13 (Apache-2.0)");
+            println!("zr-theme 1.0.14 (Apache-2.0)");
             println!("Usage: zr-theme <list|verify|install|status|uninstall> [--dir <plugin-dir>]");
         }
     }
