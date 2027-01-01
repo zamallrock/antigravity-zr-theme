@@ -86,10 +86,13 @@ fn parse_hex_rgb(hex: &str) -> Option<(u8, u8, u8)> {
     if !h.is_ascii() {
         return None;
     }
-    if h.len() == 6 {
+    if h.len() == 6 || h.len() == 8 {
         let r = u8::from_str_radix(&h[0..2], 16).ok()?;
         let g = u8::from_str_radix(&h[2..4], 16).ok()?;
         let b = u8::from_str_radix(&h[4..6], 16).ok()?;
+        if h.len() == 8 {
+            let _a = u8::from_str_radix(&h[6..8], 16).ok()?;
+        }
         Some((r, g, b))
     } else if h.len() == 3 {
         let r = u8::from_str_radix(&h[0..1], 16).ok()? * 17;
@@ -113,7 +116,20 @@ fn rel_luminance(rgb: (u8, u8, u8)) -> f64 {
     0.2126 * lin(rgb.0) + 0.7152 * lin(rgb.1) + 0.0722 * lin(rgb.2)
 }
 
+fn is_translucent_hex(hex: &str) -> bool {
+    let Some(h) = hex.trim().strip_prefix('#') else {
+        return false;
+    };
+    if h.len() == 8 && h.is_ascii() {
+        return u8::from_str_radix(&h[6..8], 16).map(|a| a < 255).unwrap_or(true);
+    }
+    false
+}
+
 fn contrast_ratio(c1: &str, c2: &str) -> Option<f64> {
+    if is_translucent_hex(c1) || is_translucent_hex(c2) {
+        return None;
+    }
     let l1 = rel_luminance(parse_hex_rgb(c1)?);
     let l2 = rel_luminance(parse_hex_rgb(c2)?);
     let hi = if l1 > l2 { l1 } else { l2 };
