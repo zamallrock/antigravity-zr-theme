@@ -9,10 +9,10 @@ Dial: `ENERGY 2 / RHYTHM 1 / MOTION 2`
 - **Cyan in `assets/logo.svg` (R-29):** Used only inside the plugin icon illustration to represent cross-platform compatibility alongside the purple mascot; UI theme surfaces keep purple as the single accent.
 
 ## Contrast Contract (R-25)
-- `foreground`, `codeForeground`, `link`, `success`, `warning`, `error`, and all 18 `syntax` tokens meet `>= 4.5:1` across `background`, `card`, `cardStrong`, and `sidebar` (verified via `contrast-check.py`).
+- `foreground`, `codeForeground`, `link`, `success`, `warning`, `error`, and all 18 `syntax` tokens meet `>= 4.5:1` across `background`, `card`, `cardStrong`, and `sidebar` (verified via `./zr-theme verify`).
 - `primary` (`#9333EA`) is reserved strictly for solid button fills paired with `primaryForeground` (`#FFFFFF`, `5.38:1`). Because `#9333EA` measures `2.73:1` to `2.96:1` against `cardStrong`, interactive text links and focus borders on elevated dark cards use `link` (`#C084FC`/`#D8B4FE`/`#C4B5FD`) or `borderStrong` (`#A855F7`/`#A78BFA`).
 - `border` and `cardBorder` alpha tokens (`1.43:1` to `1.92:1`) are decorative hairlines; interactive control boundaries rely on `borderStrong` (`>= 3.95:1`).
-- `chat-zr-2b.webp` sits centered at `opacity: 0.42`. The brightest eye pixel composited over `#0E0F16` (`#737478`) drops overlapping `foreground` text to `4.25:1`, so chat message bubbles and code blocks should stay above or outside the centered mascot area.
+- `chat-zr-2b.webp` sits centered at `opacity: 0.38` so worst-case composited `foreground` contrast over the brightest eye pixel stays above WCAG AA (`4.68:1` to `4.89:1` across all three presets), while keeping chat message bubbles and code blocks readable.
 
 ## Motion & Accessibility (R-19, R-39)
 - Android respects `prefers-reduced-motion: reduce` and exposes a toggle in **Settings > Application ZR** to disable the live chat canvas.

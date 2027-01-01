@@ -51,7 +51,7 @@
     "chat": {
       "src": "assets/chat-zr-2b.webp",
       "rendering": "auto",
-      "opacity": 0.42
+      "opacity": 0.38
     }
   }
 }

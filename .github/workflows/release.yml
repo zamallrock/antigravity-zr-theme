@@ -135,7 +135,7 @@ jobs:
 
           out = "artifacts/zr-theme-plugin.zip"
           files = ["plugin.json", "LICENSE", "NOTICE", "DESIGN.md", "README.md", "README.id.md"]
-          dirs = ["themes", "assets"]
+          dirs = ["themes", "assets", "docs/images"]
 
           entries = []
           for f in files:

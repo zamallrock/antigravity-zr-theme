@@ -86,13 +86,10 @@ fn parse_hex_rgb(hex: &str) -> Option<(u8, u8, u8)> {
     if !h.is_ascii() {
         return None;
     }
-    if h.len() == 6 || h.len() == 8 {
+    if h.len() == 6 {
         let r = u8::from_str_radix(&h[0..2], 16).ok()?;
         let g = u8::from_str_radix(&h[2..4], 16).ok()?;
         let b = u8::from_str_radix(&h[4..6], 16).ok()?;
-        if h.len() == 8 {
-            let _a = u8::from_str_radix(&h[6..8], 16).ok()?;
-        }
         Some((r, g, b))
     } else if h.len() == 3 {
         let r = u8::from_str_radix(&h[0..1], 16).ok()? * 17;
@@ -237,27 +234,63 @@ fn cmd_verify(root: &Path) -> bool {
 
         // primary (#9333EA) is designated for solid button fills with white text (5.38:1);
         // use link/borderStrong for text or outlines on dark cardStrong surfaces.
-        let checks = [
-            ("fg/bg", &fg, &bg, 4.5),
-            ("fg/card", &fg, &card, 4.5),
-            ("fg/cardStrong", &fg, &card_strong, 4.5),
-            ("fg/sidebar", &fg, &sidebar, 4.5),
-            ("primaryFg/primary", &primary_fg, &primary, 4.5),
-            ("primary/card", &primary, &card, 3.0),
-            ("codeFg/card", &code_fg, &card, 4.5),
-            ("link/bg", &link, &bg, 4.5),
-            ("link/card", &link, &card, 4.5),
-            ("success/card", &success, &card, 4.5),
-            ("warning/card", &warning, &card, 4.5),
-            ("error/card", &error, &card, 4.5),
-            ("borderStrong/card", &border_strong, &card, 3.0),
-            ("borderStrong/cardStrong", &border_strong, &card_strong, 3.0),
+        let mut checks: Vec<(String, String, String, f64)> = vec![
+            ("fg/bg".into(), fg.clone(), bg.clone(), 4.5),
+            ("fg/card".into(), fg.clone(), card.clone(), 4.5),
+            ("fg/cardStrong".into(), fg.clone(), card_strong.clone(), 4.5),
+            ("fg/sidebar".into(), fg.clone(), sidebar.clone(), 4.5),
+            ("primaryFg/primary".into(), primary_fg.clone(), primary.clone(), 4.5),
+            ("primary/card".into(), primary.clone(), card.clone(), 3.0),
+            ("borderStrong/card".into(), border_strong.clone(), card.clone(), 3.0),
+            ("borderStrong/cardStrong".into(), border_strong.clone(), card_strong.clone(), 3.0),
         ];
 
+        let surfaces = [
+            ("bg", &bg),
+            ("card", &card),
+            ("cardStrong", &card_strong),
+            ("sidebar", &sidebar),
+        ];
+        for (tok_name, tok_val) in [
+            ("codeFg", &code_fg),
+            ("link", &link),
+            ("success", &success),
+            ("warning", &warning),
+            ("error", &error),
+        ] {
+            for (s_name, s_val) in &surfaces {
+                checks.push((
+                    format!("{}/{}", tok_name, s_name),
+                    tok_val.clone(),
+                    (*s_val).clone(),
+                    4.5,
+                ));
+            }
+        }
+        for syn_key in [
+            "comment", "punctuation", "property", "deleted", "inserted", "tag",
+            "constant", "number", "string", "attrName", "builtin", "operator",
+            "variable", "attrValue", "keyword", "function", "className", "regex",
+        ] {
+            if let Some(syn_val) = extract_str(&raw, syn_key) {
+                for (s_name, s_val) in &surfaces {
+                    checks.push((
+                        format!("syntax.{}/{}", syn_key, s_name),
+                        syn_val.clone(),
+                        (*s_val).clone(),
+                        4.5,
+                    ));
+                }
+            } else {
+                eprintln!("FAIL [{}] missing syntax token: {}", label, syn_key);
+                all_ok = false;
+            }
+        }
+
         let mut theme_ok = true;
-        for (name, a, b, min_r) in checks {
+        for (name, a, b, min_r) in &checks {
             match contrast_ratio(a, b) {
-                Some(r) if r >= min_r => {}
+                Some(r) if r >= *min_r => {}
                 Some(r) => {
                     eprintln!("FAIL [{}] {}: {:.2}:1 < {:.1}:1 ({} on {})", label, name, r, min_r, a, b);
                     theme_ok = false;
@@ -335,12 +368,17 @@ fn cmd_install(root: &Path, target: &Path) {
         process::exit(1);
     }
     if let Ok(canon_root) = fs::canonicalize(root) {
-        if target.exists() {
-            if let Ok(canon_target) = fs::canonicalize(target) {
-                if canon_root == canon_target || canon_target.starts_with(&canon_root) {
-                    eprintln!("Refusing to install into source directory: {}", target.display());
-                    process::exit(1);
-                }
+        let mut probe = target.to_path_buf();
+        while !probe.exists() {
+            match probe.parent() {
+                Some(p) if p != probe => probe = p.to_path_buf(),
+                _ => break,
+            }
+        }
+        if let Ok(canon_probe) = fs::canonicalize(&probe) {
+            if canon_root == canon_probe || canon_probe.starts_with(&canon_root) {
+                eprintln!("Refusing to install into source directory: {}", target.display());
+                process::exit(1);
             }
         }
     }
